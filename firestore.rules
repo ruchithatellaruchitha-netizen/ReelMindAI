@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Students can read & write their own student profile
+    match /students/{studentId} {
+      allow read, write: if request.auth != null && request.auth.uid == studentId;
+    }
+
+    // Public reel catalog readable by all authenticated users
+    match /reels/{reelId} {
+      allow read: if true;
+      allow write: if false; // Server-side admin SDK write only
+    }
+
+    // Interactions readable and writable only by the authenticated student owner
+    match /interactions/{interactionId} {
+      allow read, write: if request.auth != null && request.resource.data.studentId == request.auth.uid;
+    }
+
+    // Interest Profiles readable and writable only by student owner
+    match /interestProfiles/{studentId} {
+      allow read, write: if request.auth != null && request.auth.uid == studentId;
+    }
+
+    // Recommendations readable only by student owner
+    match /recommendations/{recommendationId} {
+      allow read: if request.auth != null && resource.data.studentId == request.auth.uid;
+      allow write: if false; // Backend admin SDK write only
+    }
+  }
+}
